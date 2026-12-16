@@ -999,22 +999,110 @@ function buildCurators() {
 
 /* ---------- Trends ---------- */
 
+// The last four finished months. The edge bars take a colour from each photo, as PhotoColour does in the app.
+const REPLAY = [["Tame Impala", 0xFF6E4B], ["Zara Larsson", 0xFF80B9], ["Kendrick Lamar", 0xFFC800], ["SZA", 0x2DC8AA]];
+const TOP_ARTISTS = ["Tame Impala", "Kendrick Lamar", "Zara Larsson", "Fleetwood Mac", "Bad Bunny"];
+const TOP_SONGS = ["Let It Happen", "Money Trees", "Lush Life", "Dreams", "Tití Me Preguntó"];
+const LINEUP = [["Tame Impala"], ["Kendrick Lamar"], ["Zara Larsson", "SZA"], ["Fleetwood Mac", "Bad Bunny"], ["Khruangbin", "Gorillaz", "MGMT"], ["Daft Punk", "Frank Ocean", "Disclosure"]];
+const TOP_ALBUMS = ["Tame Impala|Currents", "Kendrick Lamar|good kid, m.A.A.d city", "SZA|SOS", "Fleetwood Mac|Rumours", "Gorillaz|Demon Days",
+  "Daft Punk|Discovery", "Frank Ocean|channel ORANGE", "Khruangbin|Texas Moon", "MGMT|Oracular Spectacular"];
+const HOURS = [.15, .08, .05, .03, .03, .05, .2, .45, .6, .5, .45, .5, .62, .55, .5, .52, .6, .75, .85, .8, .9, 1, .7, .35];
+
+// The colour sets from ShareCard.cs.
+const SUNSET = { ground: 0x551941, ink: 0xFFD7B9, day: 0xFFB400, dusk: 0xEE5005, night: 0xE11487 };
+const OCEAN = { ground: 0x0F3796, ink: 0xC3FAE6, day: 0xFFAF91, dusk: 0x1EB4FF, night: 0x82AFFF };
+const CANDY = { ground: 0xFFC3E1, ink: 0x780523, day: 0xD20F46, dusk: 0xFF5AA0, night: 0x8732FF };
+const FOREST = { ground: 0x0A3228, ink: 0xF5DC91, day: 0x5AD746, dusk: 0x2DC8AA, night: 0x009191 };
+
+function shareText(text, x, y, size, weight, rgb, anchor = "start") {
+  return `<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" fill="${hex(rgb)}" text-anchor="${anchor}" letter-spacing="${size >= 80 ? "-.03em" : "-.01em"}">${text}</text>`;
+}
+
+// The mark and the period along the top, and the bars down the side and foot.
+function shareFrame(c, period, baseline, title, mark = c.day, ink = c.ink) {
+  return `<svg x="72" y="${baseline - 42}" width="124" height="55" viewBox="0 0 512 226" color="${hex(mark)}"><use href="#wave"/></svg>` +
+    shareText(period, 1008, baseline, 42, 600, ink, "end") +
+    (title ? `<rect y="${title - 80}" width="16" height="80" fill="${hex(c.day)}"/>` : "") +
+    `<rect y="1888" width="1080" height="32" fill="${hex(c.day)}"/>`;
+}
+
+function portraitCard(c, period) {
+  const quiet = mixRgb(c.ink, c.ground, .28);
+  const list = (heading, names, x) => shareText(heading, x, 1300, 32, 600, quiet) + names.map((n, i) =>
+    shareText(i + 1, x, 1376 + i * 82, 38, 700, c.day) + shareText(n, x + 44, 1376 + i * 82, 38, 700, c.ink)).join("");
+  return `<defs><linearGradient id="portrait-foot" x2="0" y2="1"><stop offset="0" stop-color="${hex(c.ground)}" stop-opacity="0"/><stop offset="1" stop-color="${hex(c.ground)}"/></linearGradient>` +
+    `<linearGradient id="portrait-head" x2="0" y2="1"><stop offset="0" stop-opacity=".55"/><stop offset="1" stop-opacity="0"/></linearGradient></defs>` +
+    `<image href="${art("photo|" + TOP_ARTISTS[0])}" width="1080" height="1200" preserveAspectRatio="xMidYMin slice"/>` +
+    `<rect width="1080" height="340" fill="url(#portrait-head)"/><rect y="520" width="1080" height="682" fill="url(#portrait-foot)"/>` +
+    shareText("46 hours", 72, 1120, 210, 900, c.ink) + shareText("of music", 72, 1198, 46, 600, c.day) +
+    list("Top Artists", TOP_ARTISTS, 72) + list("Top Songs", TOP_SONGS, 564) + shareFrame(c, period, 150, 1120, 0xFFFFFF, 0xFFFFFF);
+}
+
+function sunburstCard(c, period) {
+  const cx = 540, cy = 830, sun = 200, from = 234, reach = 270, half = Math.PI / 24 * .72;
+  const at = (radius, angle) => `${(cx + radius * Math.cos(angle)).toFixed(1)} ${(cy + radius * Math.sin(angle)).toFixed(1)}`;
+  const rays = HOURS.map((v, h) => {
+    const away = Math.abs(h + .5 - 12) / 12;
+    const colour = away < .5 ? mixRgb(c.day, c.dusk, away * 2) : mixRgb(c.dusk, c.night, away * 2 - 1);
+    const to = from + Math.max(.04, v) * reach, angle = (h + .5 - 12) * Math.PI / 12 - Math.PI / 2;
+    return `<path d="M${at(from, angle - half)}L${at(to, angle - half)}A${to} ${to} 0 0 1 ${at(to, angle + half)}L${at(from, angle + half)}A${from} ${from} 0 0 0 ${at(from, angle - half)}Z" fill="${hex(colour)}"/>`;
+  }).join("");
+  const quiet = mixRgb(c.ink, c.ground, .28);
+  return `<g fill="${hex(c.dusk)}"><circle cx="${cx}" cy="${cy}" r="504" opacity=".1"/><circle cx="${cx}" cy="${cy}" r="369" opacity=".12"/></g>${rays}` +
+    `<circle cx="${cx}" cy="${cy}" r="${sun}" fill="${hex(c.day)}"/>` +
+    shareText("46", cx, 870, 172, 900, c.ground, "middle") + shareText("hours", cx, 928, 44, 600, c.ground, "middle") +
+    shareText("Noon", cx, 302, 34, 600, quiet, "middle") + shareText("Midnight", cx, 1384, 34, 600, quiet, "middle") +
+    shareText("Night Owl", 72, 1545, 112, 900, c.ink) + shareText("Busiest around 9 pm", 72, 1611, 44, 600, quiet) + shareFrame(c, period, 150, 1545);
+}
+
+function lineupCard(c, period) {
+  const width = (names, size) => {
+    measure.font = `900 ${size}px "DM Sans"`;
+    return names.reduce((sum, n) => sum + measure.measureText(n).width * .97, 0) + (names.length - 1) * size * .56;
+  };
+  let cap = 250, y = 330;
+  const rows = LINEUP.map((row, r) => {
+    const names = row.map((n) => n.toUpperCase());
+    const size = Math.min(cap, 100 * 936 / width(names, 100));
+    cap = size * .9;
+    y += size * .74;
+    let x = (1080 - width(names, size)) / 2;
+    const drawn = names.map((n, i) => {
+      const dot = i ? `<circle cx="${x + size * .28}" cy="${y - size * .35}" r="${size * .085}" fill="${hex(c.day)}"/>` : "";
+      if (i) x += size * .56;
+      const text = shareText(n, x, y, size.toFixed(1), 900, r ? c.ink : c.day);
+      x += width([n], size);
+      return dot + text;
+    }).join("");
+    y += size * .34 + 64;
+    return drawn;
+  }).join("");
+  return `<g fill="${hex(c.dusk)}"><circle cx="540" cy="1300" r="820" opacity=".16"/><circle cx="540" cy="1300" r="620" opacity=".2"/><circle cx="540" cy="1300" r="420" opacity=".26"/></g>` +
+    rows + shareText("46 hours of music, 118 artists", 540, 1745, 42, 600, c.ink, "middle") + shareFrame(c, period, 150);
+}
+
+function collageCard(c, period) {
+  const cells = [[0, 0, 720], [720, 0], [720, 360], [0, 720], [360, 720], [720, 720], [0, 1080], [360, 1080], [720, 1080]];
+  const [by, title] = TOP_ALBUMS[0].split("|");
+  return cells.map(([x, y, side = 360], i) => `<image href="${art(TOP_ALBUMS[i])}" x="${x}" y="${y}" width="${side}" height="${side}" preserveAspectRatio="xMidYMid slice"/>`).join("") +
+    shareText("Top Albums", 72, 1588, 112, 900, c.ink) + shareText(`No. 1: ${title} by ${by}`, 72, 1656, 40, 600, mixRgb(c.ink, c.ground, .28)) +
+    shareFrame(c, period, 1780, 1588);
+}
+
 function buildTrends() {
-  $("#top-artists").innerHTML = ["Tame Impala", "Kendrick Lamar", "Zara Larsson", "Fleetwood Mac", "Bad Bunny"].map((a, i) =>
-    `<li><img src="${art("photo|" + a)}" alt="" loading="lazy"><span><b>${i + 1}</b>${a}</span></li>`).join("");
-  const r = rng("trends");
-  const cal = $("#calendar");
-  const cells = [];
-  for (let i = 0; i < 26 * 7; i++) {
-    const weekend = i % 7 === 0 || i % 7 === 6;
-    const v = r() < 0.12 ? 0 : Math.min(1, r() * 0.8 + (weekend ? 0.35 : 0.1));
-    cells.push(`<i style="${v ? `background:rgba(242,174,78,${(0.18 + v * 0.82).toFixed(2)})` : ""}"></i>`);
-  }
-  cal.style.gridTemplateColumns = "repeat(26, 1fr)";
-  cal.innerHTML = cells.join("");
-  const shape = [.15, .08, .05, .03, .03, .05, .2, .45, .6, .5, .45, .5, .62, .55, .5, .52, .6, .75, .85, .8, .9, 1, .7, .35];
-  $("#hours").innerHTML = shape.map((v, h) => `<i style="height:${Math.round(v * 100)}%;background:${hex(periodAt(h).rings[3])}"></i>`).join("");
-  $("#hours").insertAdjacentHTML("afterend", '<div class="dial-ticks" aria-hidden="true" style="margin-top:8px"><span>12 am</span><span>6 am</span><span>12 pm</span><span>6 pm</span><span>11 pm</span></div>');
+  const months = REPLAY.map((_, i) => new Date(now.getFullYear(), now.getMonth() - 1 - i, 1));
+  const monthName = (d) => d.toLocaleDateString("en-US", { month: "long" });
+  $("#replay-grid").innerHTML = REPLAY.map(([artist, edge], i) => {
+    const year = months[i].getFullYear();
+    return `<li><div class="cover replay" role="img" aria-label="${monthName(months[i])} ${year} cover, with ${artist}"><img src="${art("photo|" + artist)}" alt="" loading="lazy">` +
+      `<svg viewBox="0 0 1000 1000" aria-hidden="true"><defs><linearGradient id="replay-shade" x2="0" y2="1"><stop offset="0" stop-opacity=".4"/><stop offset=".3" stop-opacity="0"/><stop offset=".55" stop-opacity="0"/><stop offset="1" stop-opacity=".7"/></linearGradient></defs>` +
+      `<rect width="1000" height="1000" fill="url(#replay-shade)"/><rect y="964" width="1000" height="36" fill="${hex(edge)}"/><rect y="810" width="18" height="90" fill="${hex(edge)}"/></svg>` +
+      `${WAVE}<div class="label">${year}</div><div class="name">${monthName(months[i])}</div></div></li>`;
+  }).join("");
+
+  const period = `${monthName(months[0])} ${months[0].getFullYear()}`;
+  $("#share-cards").innerHTML = [["Portrait", portraitCard, SUNSET], ["Sunburst", sunburstCard, OCEAN], ["Lineup", lineupCard, CANDY], ["Collage", collageCard, FOREST]].map(([style, draw, colours]) =>
+    `<li><svg viewBox="0 0 1080 1920" role="img" aria-label="${style} share card for ${period}"><rect width="1080" height="1920" fill="${hex(colours.ground)}"/>${draw(colours, period)}</svg></li>`).join("");
 }
 
 /* ---------- All features ---------- */
@@ -1022,12 +1110,14 @@ function buildTrends() {
 const FEATURES = [
   ["Meloday", [
     "A new mix for each of seven parts of the day, from dawn to late night",
+    "About half songs you keep coming back to at that hour, and half that suit the moment",
     "Names drawn from the mix's genres, moods and eras",
     "Covers with the sun placed where it sits at that hour",
     "Save to Plex as one playlist that updates in place",
   ]],
   ["Made for You", [
     "Daily mixes of about 30 songs based on what you play",
+    "My Obsessions, My Echo Chamber and My Discoveries: 30 songs each, updated every week",
     "20 mood, 9 energy and 18 moment playlists, made weekly",
     "Find Your Mood: Feel Good, Relax, Energy, Focus, Heartbreak and Feeling Blue",
     "Moments such as Wake Up, Sunny Afternoon, Workout, Dinner, Rainy Day, Late Night and Road Trip",
@@ -1036,7 +1126,7 @@ const FEATURES = [
     "Sound niches in the Meloday Engine's own words, like Dreamy Indie or Melancholy Piano",
     "Artist, genre, mood and Discovery mixes",
     "Every mix tops itself up as it runs low",
-    "Keep a mix on Plex, or save a fixed copy as a playlist",
+    "Keep mixes, stations and Essentials on Plex with their covers, or save a fixed copy as a playlist",
     "Songs and artists that come up a lot are rested for a while",
     "Copies of a song on deluxe editions, remasters and compilations count once",
     "Don't Use for My Taste Profile, so a playlist or station doesn't shape your recommendations",
@@ -1104,9 +1194,12 @@ const FEATURES = [
     "Search across your whole library",
   ]],
   ["Trends", [
-    "Your listening by artist, album and song",
-    "Listening by time of day and day of the week",
-    "A listening calendar",
+    "Your top artists, songs and albums for the week, month, year or all time, with what moved up or down",
+    "Monthly Replay, with a cover and a page for every month you've listened",
+    "Share cards in five styles and seven colours, as a story or a square",
+    "Highlights such as round-number plays, comebacks and your longest session",
+    "Genres, decades, times of day and days of the week",
+    "A calendar of the past year's listening",
     "Fresh Finds and New in Your Rotation, checked against your whole history",
   ]],
   ["Accounts and services", [
@@ -1159,7 +1252,7 @@ function reveal() {
   if (reduceMotion.matches) return;
   const items = document.querySelectorAll([
     ".hero-copy > *", ".hero-art", ".section-head", ".showcase > *", "#engine .engine", ".mixer", ".theatre", ".cards > li",
-    ".day-strip > li", ".cover-grid > li", ".details-grid > *", ".faq", ".chooser", ".queue-panel",
+    ".day-strip > li", ".cover-grid > li", ".share-cards > li", ".smalls > li", ".faq", ".chooser", ".queue-panel",
     ".closing .wrap > *",
   ].join(","));
   const io = new IntersectionObserver((entries) => entries.forEach((e) => {

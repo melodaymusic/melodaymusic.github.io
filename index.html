@@ -11,7 +11,7 @@
   <link rel="icon" href="assets/symbol.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="preload" href="assets/DMSans.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
   <canvas class="halo halo-top" aria-hidden="true"></canvas>
@@ -30,6 +30,7 @@
         <a href="#engine">Engine</a>
         <a href="#automix">AutoMix</a>
         <a href="#now-playing">Now Playing</a>
+        <a href="#trends">Trends</a>
         <a href="#features">All features</a>
         <a href="#speed-round">Speed Round</a>
       </nav>
@@ -73,7 +74,7 @@
       <div class="wrap">
         <div class="section-head">
           <h2 id="meloday-title">A playlist that follows the clock</h2>
-          <p class="lede">Seven times a day, from dawn to late night, Meloday builds a fresh mix from the songs you tend to play at that hour. It names the mix after what's in it and draws a cover with the sun where it would sit in the sky.</p>
+          <p class="lede">Seven times a day, from dawn to late night, Meloday builds a fresh mix. About half is songs you keep coming back to at that hour, and the rest is songs you haven't been playing that suit the moment. It names the mix after what's in it and draws a cover with the sun where it would sit in the sky.</p>
         </div>
         <ol class="day-strip" id="day-strip" aria-label="The seven parts of the day"></ol>
         <ul class="cards">
@@ -90,13 +91,14 @@
         <div class="section-head">
           <div>
             <h2 id="mixes-title">Mixes made from what you actually play</h2>
-            <p class="lede">Daily mixes of about 30 songs follow your listening. Every Monday brings mood, energy and moment playlists, Genre Essentials for the genres you play most, and niche mixes named in two words about the music.</p>
+            <p class="lede">Daily mixes of about 30 songs follow your listening. Every Monday brings mood, energy and moment playlists, Genre Essentials for the genres you play most, and niche mixes named in two words about the music. Your Week adds three lists of 30: My Obsessions, My Echo Chamber and My Discoveries.</p>
           </div>
         </div>
         <ul class="cover-grid" id="mix-grid" aria-label="Example Made for You playlists"></ul>
         <ul class="cards">
           <li><h3>Every mix keeps going</h3>Artist, genre, mood and sound mixes top themselves up as they run low, without repeating what's already queued.</li>
           <li><h3>Spread out on purpose</h3>No artist twice within three songs, and songs Meloday has suggested a lot get a rest for a while.</li>
+          <li><h3>Yours in Plexamp too</h3>Keep a mix, a radio station or an artist's Essentials on Plex and it becomes a playlist there, cover and all. Mixes get new songs every day.</li>
           <li><h3>One song, counted once</h3>The album version, the deluxe edition and the remaster are treated as the same song.</li>
         </ul>
       </div>
@@ -262,48 +264,55 @@
       </div>
     </section>
 
+    <!-- Trends -->
+    <section class="section" id="trends" aria-labelledby="trends-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="trends-title">Every month gets a cover</h2>
+          <p class="lede">Trends keeps track of what you play, in Meloday and in your other Plex apps. Monthly Replay turns each month into a cover with one of that month's top artists on it. Open one to see how the month went.</p>
+        </div>
+        <ul class="cover-grid" id="replay-grid" aria-label="Example Monthly Replay covers"></ul>
+        <ul class="share-cards" id="share-cards" aria-label="Example share cards"></ul>
+        <ul class="cards">
+          <li><h3>Made for showing off</h3><p>Turn any week, month or year into a picture to post. There are five styles and seven colours, in story or square, and the picture is made on your PC.</p></li>
+          <li><h3>The moments you'd tell a friend</h3><p>Your 1,000th play, the song you couldn't stop playing in one day, the artist you came back to after months away.</p></li>
+          <li><h3>Who's up, who's down</h3><p>Top artists, songs and albums sit side by side with arrows on the ones that moved, followed by your genres, decades and times of day.</p></li>
+        </ul>
+      </div>
+    </section>
+
     <!-- Little things -->
     <section class="section" id="details" aria-labelledby="details-title">
       <div class="wrap">
         <div class="section-head">
           <h2 id="details-title">Made by someone who uses it every day</h2>
         </div>
-        <div class="details-grid">
-          <div class="trends" aria-labelledby="trends-title">
-            <h3 id="trends-title">Trends</h3>
-            <p>See your listening by artist, album, song, hour and weekday, with a calendar of every day you pressed play. Plays from Plexamp and your other Plex apps count too.</p>
-            <p class="trends-label">Top artists</p>
-            <ol class="top-artists" id="top-artists"></ol>
-            <div class="calendar" id="calendar" role="img" aria-label="Example listening calendar covering 26 weeks"></div>
-            <div class="hours" id="hours" role="img" aria-label="Example chart of listening by hour of the day"></div>
-          </div>
-          <ul class="smalls">
-            <li>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-              <div><h3>Sleep timer</h3><p>Stop after 15 minutes to 2 hours, or at the end of the song, with a gentle fade.</p></div>
-            </li>
-            <li>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 9V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4"/><rect width="10" height="7" x="12" y="13" rx="2"/></svg>
-              <div><h3>Mini player</h3><p>A small window that stays on top. Ctrl+Shift+M opens it.</p></div>
-            </li>
-            <li>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>
-              <div><h3>Mute for a while</h3><p>Tired of a song or artist? Mute them for a week or a month and they come back on their own.</p></div>
-            </li>
-            <li>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/><path d="M2 12a9 9 0 0 1 8 8"/><path d="M2 16a5 5 0 0 1 4 4"/><path d="M2 20h.01"/></svg>
-              <div><h3>Cast</h3><p>Play to Chromecast, Nest speakers, Sonos and DLNA devices. The song carries on where it was.</p></div>
-            </li>
-            <li>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
-              <div><h3>Downloads</h3><p>Keep songs, albums and playlists on your PC for when the server's out of reach.</p></div>
-            </li>
-            <li>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-              <div><h3>Plex Home profiles</h3><p>Everyone in your Plex Home gets their own history, taste, queue, pins and Meloday.</p></div>
-            </li>
-          </ul>
-        </div>
+        <ul class="smalls">
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            <div><h3>Sleep timer</h3><p>Stop after 15 minutes to 2 hours, or at the end of the song, with a gentle fade.</p></div>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 9V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4"/><rect width="10" height="7" x="12" y="13" rx="2"/></svg>
+            <div><h3>Mini player</h3><p>A small window that stays on top. Ctrl+Shift+M opens it.</p></div>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>
+            <div><h3>Mute for a while</h3><p>Tired of a song or artist? Mute them for a week or a month and they come back on their own.</p></div>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/><path d="M2 12a9 9 0 0 1 8 8"/><path d="M2 16a5 5 0 0 1 4 4"/><path d="M2 20h.01"/></svg>
+            <div><h3>Cast</h3><p>Play to Chromecast, Nest speakers, Sonos and DLNA devices. The song carries on where it was.</p></div>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+            <div><h3>Downloads</h3><p>Keep songs, albums and playlists on your PC for when the server's out of reach.</p></div>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <div><h3>Plex Home profiles</h3><p>Everyone in your Plex Home gets their own history, taste, queue, pins and Meloday.</p></div>
+          </li>
+        </ul>
       </div>
     </section>
 
@@ -417,6 +426,6 @@
     </symbol>
   </svg>
 
-  <script src="script.js?v=9"></script>
+  <script src="script.js?v=10"></script>
 </body>
 </html>
