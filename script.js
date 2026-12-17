@@ -1114,6 +1114,7 @@ const FEATURES = [
     "Names drawn from the mix's genres, moods and eras",
     "Covers with the sun placed where it sits at that hour",
     "Save to Plex as one playlist that updates in place",
+    "Set when each part of your day starts, so Evening can begin at 5 PM or at midnight",
   ]],
   ["Made for You", [
     "Daily mixes of about 30 songs based on what you play",
@@ -1191,6 +1192,9 @@ const FEATURES = [
     "Artist pages with backdrops, logos, biographies and top songs",
     "MusicBrainz release catalogue for releases missing from your library",
     "Plex smart playlists, played as Plex made them",
+    "Cover designer for playlists and collections: a colour, gradient, your own photo, an artist's photo or backdrop, or a grid of album covers, with 88 icons to place",
+    "Share a playlist as an M3U8 file, a spreadsheet or a plain list",
+    "Import playlists from M3U, XSPF, CSV or text, including exports from streaming services",
     "Search across your whole library",
   ]],
   ["Trends", [
@@ -1218,6 +1222,8 @@ const FEATURES = [
   ]],
   ["Windows", [
     "Windows 10 version 2004 or later, x64",
+    "Updates itself, with what's new shown before you install",
+    "Caches that keep themselves to a set size while the app runs",
     "Windows contrast themes",
     "A layout that adapts as the window gets narrower",
     "Free and open source under the GPL-3.0",
