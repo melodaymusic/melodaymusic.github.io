@@ -578,64 +578,53 @@ const FONT = '"DM Sans", "Segoe UI", sans-serif';
 /* ---------- AutoMix diagram ---------- */
 
 function buildMixer() {
-  const smooth = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
-  const gains = {
-    highs: [(t) => 1 - smooth((t - 6) / 2), (t) => smooth(t / 2)],
-    mids: [(t) => 1 - smooth((t - 4) / 2), (t) => smooth((t - 2) / 2)],
-    lows: [(t) => (t < 4 ? 1 : 0), (t) => (t < 4 ? 0 : 1)],
-  };
+  // Twelve bars, with an eight-bar blend from bar 3 to bar 10. The curves are the app's own (CrossfadeShape.Even in AutoMix.cs).
+  const bars = 12, from = 2, to = 10;
+  const through = (t) => Math.min(1, Math.max(0, (t - from) / (to - from))) * Math.PI / 2;
   const noise = (i, s) => { const x = Math.sin(i * 12.9898 + s * 78.233) * 43758.5453; return x - Math.floor(x); };
-  const texture = {
-    highs: (t, i, s) => 0.25 + 0.55 * Math.exp(-((t * 8) % 1) * 7) + 0.2 * noise(i, s),
-    mids: (t, i, s) => 0.45 + 0.25 * Math.sin(t * 3.1 + s) + 0.25 * noise(i, s + 3),
-    lows: (t, i, s) => 0.3 + 0.7 * Math.exp(-((t * 4) % 1) * 5),
-  };
-  const rows = [["Highs", "highs"], ["Mids", "mids"], ["Lows", "lows"]];
-  const A = "#FF6E4B", B = "#1EB4FF";
+  const texture = (t, i, s) => 0.35 + 0.35 * Math.exp(-((t * 4) % 1) * 4) + 0.3 * noise(i, s);
+  const songs = [
+    { name: "One More Time", colour: "#FF6E4B", seed: 1, gain: (t) => Math.cos(through(t)), sings: [0, 5.8] },
+    { name: "Latch", colour: "#1EB4FF", seed: 7, gain: (t) => Math.sin(through(t)), sings: [6.2, bars] },
+  ];
 
   canvasLoop($("#mix-canvas"), (ctx, w, h, time) => {
     ctx.clearRect(0, 0, w, h);
-    const left = w < 520 ? 56 : 72, right = 8, top = 30, axis = 30;
-    const plotW = w - left - right, rowH = (h - top - axis) / 3;
-    const loop = 11, play = reduceMotion.matches ? 5.2 : Math.min(8, ((time % loop) / (loop - 1)) * 8.4);
-    const cols = Math.max(48, Math.floor(plotW / 6));
-    const colW = plotW / cols;
+    const narrow = w < 520, top = 30, axis = 30, voice = 26;
+    const laneH = (h - top - axis) / 2, at = (t) => (t / bars) * w;
+    const loop = 13, play = reduceMotion.matches ? 6 : Math.min(bars, ((time % loop) / (loop - 1)) * bars);
+    const cols = Math.max(48, Math.floor(w / 6)), colW = w / cols;
 
-    rows.forEach(([label, key], r) => {
-      const y0 = top + r * rowH, mid = y0 + rowH / 2, amp = rowH / 2 - 6;
-      ctx.fillStyle = "rgba(255,255,255,.04)";
-      roundRect(ctx, left, y0 + 2, plotW, rowH - 4, 10); ctx.fill();
-      ctx.fillStyle = "#B3AFA8"; ctx.font = `700 14px ${FONT}`; ctx.textBaseline = "middle";
-      ctx.fillText(label, 0, mid);
+    ctx.fillStyle = "rgba(255,255,255,.04)";
+    roundRect(ctx, at(from), top - 4, at(to) - at(from), h - top - axis + 8, 10); ctx.fill();
+
+    songs.forEach(({ name, colour, seed, gain, sings }, r) => {
+      const y0 = top + r * laneH, waveH = laneH - voice - 8, mid = y0 + waveH / 2 + 2;
+      ctx.fillStyle = colour;
       for (let i = 0; i < cols; i++) {
-        const t = ((i + 0.5) / cols) * 8;
-        const ahead = t > play;
-        const x = left + i * colW + colW * 0.2, bw = Math.max(1.5, colW * 0.6);
-        const a = gains[key][0](t) * texture[key](t, i, 1) * amp, b = gains[key][1](t) * texture[key](t, i, 7) * amp;
-        ctx.globalAlpha = ahead ? 0.28 : 1;
-        if (a > 0.5) { ctx.fillStyle = A; roundRect(ctx, x, mid - a, bw, a, bw / 2); ctx.fill(); }
-        if (b > 0.5) { ctx.fillStyle = B; roundRect(ctx, x, mid + 1, bw, b, bw / 2); ctx.fill(); }
+        const t = ((i + 0.5) / cols) * bars, bar = gain(t) * texture(t, i, seed) * waveH;
+        if (bar < 1) continue;
+        ctx.globalAlpha = t > play ? 0.28 : 1;
+        const bw = Math.max(1.5, colW * 0.6);
+        roundRect(ctx, i * colW + colW * 0.2, mid - bar / 2, bw, bar, Math.min(bw, bar) / 2); ctx.fill();
       }
+
+      // Where each song has singing.
+      const x0 = at(sings[0]), x1 = at(sings[1]), y = y0 + waveH + 6;
+      ctx.globalAlpha = 0.22;
+      roundRect(ctx, x0, y, x1 - x0, 20, 6); ctx.fill();
       ctx.globalAlpha = 1;
+      ctx.fillStyle = "#F4F2EE"; ctx.font = `700 14px ${FONT}`; ctx.textBaseline = "middle";
+      ctx.fillText(narrow ? "Singing" : `${name}, singing`, x0 + 10, y + 10.5);
     });
 
-    // The bass swap on the downbeat of bar 5.
-    const swapX = left + plotW / 2;
-    ctx.strokeStyle = "rgba(244,242,238,.5)"; ctx.setLineDash([4, 5]); ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(swapX, top - 4); ctx.lineTo(swapX, h - axis); ctx.stroke(); ctx.setLineDash([]);
-
-    ctx.fillStyle = "#8C8881"; ctx.font = `700 14px ${FONT}`; ctx.textBaseline = "alphabetic";
-    for (let b = 0; b < 8; b++) {
-      const x = left + (b / 8) * plotW;
-      ctx.fillText(w < 520 ? `${b + 1}` : `Bar ${b + 1}`, x + 4, h - 8);
-    }
+    ctx.textBaseline = "alphabetic"; ctx.fillStyle = "#8C8881"; ctx.font = `700 14px ${FONT}`;
+    for (let b = 0; b < bars; b += narrow ? 2 : 1) ctx.fillText(narrow ? `${b + 1}` : `Bar ${b + 1}`, at(b) + 4, h - 8);
     ctx.fillStyle = "#F4F2EE"; ctx.font = `800 14px ${FONT}`;
-    const swapText = "Bass swap";
-    ctx.fillText(swapText, swapX - ctx.measureText(swapText).width / 2, 18);
+    const label = "Eight-bar blend";
+    ctx.fillText(label, at((from + to) / 2) - ctx.measureText(label).width / 2, 18);
 
-    const px = left + (play / 8) * plotW;
-    ctx.fillStyle = "#F4F2EE";
-    roundRect(ctx, px - 1.5, top, 3, h - top - axis + 4, 1.5); ctx.fill();
+    roundRect(ctx, Math.min(w - 3, at(play)), top, 3, h - top - axis + 4, 1.5); ctx.fill();
   });
 }
 
@@ -1157,10 +1146,10 @@ const FEATURES = [
     "Background or Power through analysis pace, or switch learning off",
   ]],
   ["Playback", [
-    "AutoMix beat-matched transitions, with both songs meeting halfway in tempo",
-    "EQ blends that bring in highs, then mids, then bass",
-    "Voice-aware transitions that never let two vocals overlap",
-    "Filter sweeps, echo outs and cuts on a break for pairs that can't be matched",
+    "AutoMix volume blends of up to 24 seconds, with no filters or effects",
+    "Beat-matching for songs within about 6% in tempo, with both meeting halfway and neither changing pitch",
+    "Voice-aware transitions that use synced lyrics to keep two vocals from overlapping",
+    "Shorter fades for songs that don't match in tempo or key",
     "Look-ahead limiter so overlapping songs don't distort",
     "Crossfade with a length you choose",
     "Guest curators: Double Up, Twin, Drift, Time Machine, Smooth and Spread",

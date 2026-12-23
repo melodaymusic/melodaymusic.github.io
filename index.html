@@ -163,7 +163,7 @@
           <li><h3>Say it your way</h3><p>Over 1,300 everyday words and phrases lead to them, like &ldquo;bangers&rdquo;, &ldquo;3am&rdquo; and &ldquo;slow jams&rdquo;. &ldquo;Chill, not sad&rdquo; and &ldquo;no vocals&rdquo; do what you&rsquo;d expect, and for something it has no word for, like &ldquo;sea shanty&rdquo;, it still finds songs that fit.</p></li>
           <li><h3>Sonic everything</h3><p>It powers Sonic Radio, similar songs, Sonic order and Sonic Adventure, which travels from one song you pick to another.</p></li>
           <li><h3>Learns what you skip</h3><p>It hears what you finish and what you skip, with a separate taste for mornings and late nights.</p></li>
-          <li><h3>Stays on your PC</h3><p>Nothing leaves your computer and you don't need Plex Pass. If you have it, Plex fills in for songs the engine hasn't heard yet.</p></li>
+          <li><h3>Stays on your PC</h3><p>Your songs are analysed on your computer and you don't need Plex Pass. If you have it, Plex fills in for songs the engine hasn't heard yet.</p></li>
         </ul>
       </div>
     </section>
@@ -173,10 +173,10 @@
       <div class="wrap">
         <div class="section-head">
           <h2 id="automix-title">One song runs into the next</h2>
-          <p class="lede">AutoMix beat-matches the end of each song into the start of the next. Both songs meet halfway in tempo, so pairs up to about 21% apart still line up, and neither changes pitch.</p>
+          <p class="lede">AutoMix fades the end of each song into the start of the next. When both have a steady beat and their tempos are within about 6%, it lines up the beats too. The songs meet halfway, neither changes speed by more than 3%, and neither changes pitch.</p>
         </div>
         <figure class="mixer">
-          <canvas id="mix-canvas" role="img" aria-label="Diagram of an AutoMix transition over eight bars. The incoming song's highs arrive first, then its mids, then the bass swaps on the downbeat halfway through, and the outgoing song's mids and highs fade last."></canvas>
+          <canvas id="mix-canvas" role="img" aria-label="Diagram of an AutoMix transition. Over eight bars the outgoing song's volume falls while the incoming song's rises. The outgoing song's singing ends just before the incoming song's singing begins."></canvas>
           <figcaption>
             <span class="key key-a"><img src="assets/art/album-daft-punk-discovery.jpg" alt=""><span><b>One More Time</b> Daft Punk. Eases from 123 to 122.5 BPM</span></span>
             <span class="key key-b"><img src="assets/art/album-disclosure-settle-deluxe-version.jpg" alt=""><span><b>Latch</b> Disclosure. Starts at 122.5, eases back to 122</span></span>
@@ -184,16 +184,16 @@
         </figure>
         <ul class="cards">
           <li>
-            <h3>Highs, mids, then bass</h3>
-            <p>The next song's hi-hats come in first, then its mids. The bass lines swap on the downbeat halfway through, so two kick drums never fight.</p>
+            <h3>A plain fade</h3>
+            <p>One song's volume goes down as the other's comes up, for up to 24 seconds. There are no filters, echoes or other effects.</p>
           </li>
           <li>
             <h3>One voice at a time</h3>
-            <p>Where synced lyrics show singing, AutoMix lets one voice finish before the next begins. A vocal can ride over the next song's intro, then fade.</p>
+            <p>Where synced lyrics show singing, AutoMix lets one voice finish before the next begins. If neither song has them, the overlap is a second and a half at most.</p>
           </li>
           <li>
-            <h3>A plan for every pair</h3>
-            <p>Songs too far apart to beat-match get a filter sweep, an echo out or a clean cut on a break. A look-ahead limiter keeps overlaps from distorting.</p>
+            <h3>Shorter when songs don't match</h3>
+            <p>If two songs are too far apart in tempo, or their keys clash, the fade is four seconds at most. A look-ahead limiter keeps overlaps from distorting.</p>
           </li>
         </ul>
       </div>
@@ -379,7 +379,9 @@
           </details>
           <details>
             <summary><span>Does my music or listening history leave my PC?</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-            <p>The Meloday Engine analyses your songs on your PC, and the skips and choices it learns from stay there too. Your plays go to your own Plex server unless you turn that off, and nothing goes to Last.fm or ListenBrainz unless you connect them. Sign-ins and keys are encrypted with Windows DPAPI.</p>
+            <p>Your music is analysed on your PC, and the skips and choices Meloday learns from stay there too. Your plays go to your own Plex server unless you turn that off. Sign-ins and keys are encrypted with Windows DPAPI.</p>
+            <p>Meloday does use a few online services. Signing in goes through plex.tv. If Plex has no synced lyrics for a song, its title, artist, album and length go to LRCLIB to look for some. Update checks ask GitHub for the latest version and send nothing about you or your music. You can turn off both the lyrics lookups and the automatic update checks in Settings.</p>
+            <p>The rest stay off until you set them up. The release catalogue looks up artists on MusicBrainz and gets covers from the Cover Art Archive. If you enter a town for the weather playlist, Open-Meteo gets what you type, then only a rough position, to within about 10 km. Last.fm, ListenBrainz, fanart.tv artist logos and OpenAI titles for your Meloday each need your own account or key.</p>
           </details>
           <details>
             <summary><span>Will it change my files or my Plex library?</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
@@ -438,6 +440,6 @@
     </symbol>
   </svg>
 
-  <script src="script.js?v=10"></script>
+  <script src="script.js?v=11"></script>
 </body>
 </html>
