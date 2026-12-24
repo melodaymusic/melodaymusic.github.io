@@ -1112,6 +1112,8 @@ const FEATURES = [
     "Find Your Mood: Feel Good, Relax, Energy, Focus, Heartbreak and Feeling Blue",
     "Moments such as Wake Up, Sunny Afternoon, Workout, Dinner, Rainy Day, Late Night and Road Trip",
     "Genre Essentials: up to 12 playlists of the best-known songs in the genres you play, each with an illustrated cover",
+    "Your Scenes: weekly playlists for the corners of music you play most",
+    "Optional birthday playlists, with Growing Up mixes drawn from the years you lived through",
     "Niche mixes named in two words, like Late Night R&B or 90s Indie",
     "Sound niches in the Meloday Engine's own words, like Dreamy Indie or Melancholy Piano",
     "Artist, genre, mood and Discovery mixes",
@@ -1169,7 +1171,8 @@ const FEATURES = [
     "Synced lyrics from LRCLIB or Plex",
     "Lyric Studio for timing lyrics yourself with the space bar",
     "Lyric videos, with each word arriving as it's sung",
-    "Visualizers: Bars, Halo, Sun, Pillars, Tiles, Light Wall and Bloom",
+    "18 visualizers: Bars, Halo, Sun, Pillars, Tiles, Light Wall, Bloom, Daybreak, Groove, Contour, Weave, Flock, Whirl, Strings, Maze, Billow, Blocks and Echoes",
+    "Two lyric styles: Lyric Video and Lyric Glow",
     "projectM with five MilkDrop presets",
   ]],
   ["Library", [

@@ -59,7 +59,7 @@ body {
 body { position: relative; isolation: isolate; }
 .halo { position: absolute; left: 0; width: 100%; height: min(110vh, 1100px); z-index: -1; pointer-events: none; filter: blur(14px); will-change: transform; }
 .halo-top { top: -14px; }
-.halo-bottom { bottom: -14px; scale: 1 -1; opacity: .7; }
+.halo-bottom { bottom: 0; scale: 1 -1; opacity: .15; }
 
 h1, h2, h3 { margin: 0; font-weight: 800; letter-spacing: -.01em; text-wrap: balance; }
 h1 { font-size: clamp(44px, 6.4vw, 76px); line-height: 1.02; letter-spacing: -.025em; }
@@ -426,11 +426,18 @@ input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(
 .closing { text-align: center; }
 .closing .lede { margin: 20px auto 0; }
 .closing-cover { width: 168px; margin: 0 auto 36px; border-radius: var(--r-board); }
-.closing .fineprint { margin-top: 24px; }
+.closing .fineprint { margin: 24px auto 0; max-width: 70ch; color: var(--text-2); font-size: 15px; line-height: 1.65; }
 
-.footer { border-top: 1px solid var(--divider); padding: 40px 0 56px; color: var(--text-3); font-size: 14px; font-weight: 600; }
-.footer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 48px; }
-.footer .rights { grid-column: 1 / -1; padding-top: 16px; border-top: 1px solid var(--divider); max-width: 110ch; }
+.footer { border-top: 1px solid var(--divider); padding: 32px 0 40px; background: var(--window); color: var(--text-2); font-size: 16px; line-height: 1.65; font-weight: 500; }
+.footer-grid { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 16px 40px; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.footer a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text); text-underline-offset: 4px; }
+.notices { max-width: 80ch; padding-top: 120px; padding-bottom: 80px; }
+.notices h1 { font-size: clamp(36px, 5vw, 56px); }
+.notices h2 { margin-top: 40px; font-size: 26px; }
+.notices p, .notices ul { margin-top: 16px; color: var(--text-2); line-height: 1.75; }
+.notices a { color: var(--text); text-underline-offset: 4px; overflow-wrap: anywhere; }
+.notices li + li { margin-top: 10px; }
 
 /* Layout changes by width */
 @media (max-width: 1080px) {
